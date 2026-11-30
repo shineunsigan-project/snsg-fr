@@ -1,0 +1,272 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+/* 시간 휠 기본 CSS. 레이어 밖에 두면 Tailwind 유틸리티(글자 크기 등)보다 우선하므로 base 레이어로 넣는다 */
+@import "@ncdai/react-wheel-picker/style.css" layer(base);
+
+/* 앱에는 다크 모드가 없다. Tailwind 기본 `dark:`는 기기 설정을 따라 켜져서 shadcn 컴포넌트의 다크 색만 칠해지므로(SHI-191), `.dark` 클래스가 있을 때만 켜지게 한다 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Pretendard 1.3.9 — SIL Open Font License (public/fonts/OFL.txt) */
+@font-face {
+  font-family: "Pretendard Variable";
+  src: url("/fonts/PretendardVariable.woff2") format("woff2-variations");
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * 디자인 토큰
+ * 색상 값은 DESIGN.md §6의 근사치다. Claude Design 시안 원본 값을 받으면 :root만 교체한다 (D-4).
+ * 글자 크기·간격 스케일은 디자인에서 확인되지 않아 Tailwind 기본값을 그대로 쓴다 (D-4).
+ * 다크 모드는 디자인 미확인이라 정의하지 않는다.
+ */
+@theme inline {
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-heading: var(--font-sans);
+
+  /* 장소 선택(CRT-02) 목록 시트 */
+  /* 하단 `다음` 버튼 영역: 위 여백 0.75rem + 버튼 3.5rem + 간격·여백 0.625rem + 홈 인디케이터 */
+  --spacing-bottom-cta: calc(4.875rem + env(safe-area-inset-bottom, 0px));
+  /* 기본 높이: 손잡이·제목 약 4rem + 장소 3곳 약 16rem + 여백 0.75rem + 버튼 영역. 장소 3곳이 스크롤 없이 보인다 */
+  --spacing-place-sheet: calc(20.75rem + var(--spacing-bottom-cta));
+  --spacing-place-sheet-max: 90dvh;
+  /* 낮은 화면(예: iPhone SE 375×667)에서 지킬 지도 최소 높이. 시트가 그만큼 줄어든다 */
+  --spacing-place-map: 14rem;
+  /* 시트가 줄어들어도 손잡이·제목, 장소 1곳, 버튼 영역은 보인다 */
+  --spacing-place-sheet-min: calc(9.5rem + var(--spacing-bottom-cta));
+  /* 시트가 덜 올라와 화면 밖에 남은 높이(Base UI 값) + 버튼 영역. 목록 끝까지 스크롤되게 한다 */
+  --spacing-place-sheet-list-end: calc(
+    var(--drawer-hidden-height, 0px) + var(--spacing-bottom-cta) + 0.75rem
+  );
+
+  /* 일정 상세 장소 지도 비율 (시안 DTL-02: 폭 약 348 × 높이 약 155) */
+  --aspect-place-map: 9 / 4;
+
+  /* 글자 크기 — Tailwind 기본 스케일에 없는 값만 추가 (Figma 로그인 화면 247:21229 측정) */
+  --text-display: 1.75rem;
+  --text-display--line-height: 2.5rem;
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  /* 입력값·토글·보조 버튼 라벨 (로그인 247:21229, 프로필 완성 132:16466 측정) */
+  --text-md: 0.9375rem;
+  --text-md--line-height: 1.375rem;
+  /* 참여한·개설한 일정 카드의 태그 (시안 LIST-04·05 측정 근사치, D-4) */
+  --text-tag: 0.8125rem;
+  --text-tag--line-height: 1.125rem;
+
+  /* shadcn 시맨틱 토큰 */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-skeleton: var(--skeleton);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* 서비스 토큰 (DESIGN.md §6) */
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-border: var(--brand-border);
+  --color-danger: var(--danger);
+  --color-danger-text: var(--danger-text);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-border: var(--danger-border);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-inactive: var(--inactive);
+  --color-avatar: var(--avatar);
+  --color-kakao: var(--kakao);
+  --color-on-brand-accent: var(--on-brand-accent);
+  --color-on-brand-muted: var(--on-brand-muted);
+  --color-upcoming-from: var(--upcoming-from);
+  --color-upcoming-to: var(--upcoming-to);
+  --color-toast: var(--toast);
+
+  /* 토스트 그림자 — 시안 컴포넌트 코드(Toast) 값 */
+  --shadow-toast: 0 8px 24px rgb(0 0 0 / 0.18);
+  /* 홈 상단 고정 영역 아래 그림자 — Figma 430:28279 캡처 측정 근사치 (D-4) */
+  --shadow-header: 0 4px 16px rgb(0 0 0 / 0.08);
+  /* 넓은 화면에서 모바일 폭 앱 영역의 좌우 그림자 (사용자 결정 2026-11-17). 시안 없음, 헤더 그림자와 같은 세기 */
+  --shadow-app-frame: 0 0 16px rgb(0 0 0 / 0.08);
+  --color-stripe: var(--stripe);
+  --color-stripe-muted: var(--stripe-muted);
+  --color-stripe-muted-soft: var(--stripe-muted-soft);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* 스켈레톤 묶음: 빠른 응답에서 번쩍이지 않게 200ms 동안 투명하게 두었다가 보인다(사용자 결정 2026-11-15, SHI-188).
+     자리와 화면 읽기 도구 안내는 처음부터 두어 배치가 밀리지 않고 안내가 빠지지 않는다 */
+  --animate-skeleton-appear: skeleton-appear 0s 200ms both;
+
+  @keyframes skeleton-appear {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+:root {
+  /* bg.app — 목록 배경 */
+  --background: #f7f8f4;
+  /* text.primary — 제목, 본문 */
+  --foreground: #1c1f18;
+  /* bg.surface — 카드, 모달, 시트 */
+  --card: #ffffff;
+  --card-foreground: #1c1f18;
+  --popover: #ffffff;
+  --popover-foreground: #1c1f18;
+  /* brand.button — 적용하기, 시작하기 등 주요 버튼 */
+  --primary: #578627;
+  /* 추정: 녹색 버튼 위 흰 글자 */
+  --primary-foreground: #ffffff;
+  /* bg.subtle — 회색 버튼, 세그먼트 탭 트랙 */
+  --secondary: #f2f3ef;
+  --secondary-foreground: #1c1f18;
+  --muted: #f2f3ef;
+
+  /*
+   * TODO(D-4): DESIGN.md에서 미확인인 값을 Figma 홈 화면 캡처(200:20789)에서 측정한 근사치
+   * muted-foreground — 인원·비용, 비선택 탭 / subtle-foreground — 장소, 마감 일정 날짜, 비활성 GNB
+   */
+  --muted-foreground: #676c62;
+  --subtle-foreground: #8b9085;
+  --border: #eceee8;
+  /* 입력 필드·미선택 토글 테두리 — Figma 프로필 완성 화면 측정 */
+  --input: #e0e3da;
+  /* 불러오는 중 자리 표시(스켈레톤). 시안 없음(D-5) — 흰 카드와 앱 배경 위에서 모두 보이도록 bg.subtle과 입력 테두리 사이 값 (SHI-188) */
+  --skeleton: #e9ebe4;
+
+  /* TODO(D-4): 아래는 디자인 값이 없어 shadcn 기본값을 유지한다 */
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --ring: oklch(0.708 0 0);
+  /* 입력 오류 문구·칸 테두리 (시안 AUTH-04 측정, D-8 해결 2026-11-07) */
+  --destructive: #c23f38;
+  /* TODO(D-4): radius 수치 미확인 */
+  --radius: 0.625rem;
+
+  /* brand.primary — GNB 활성, 날짜 텍스트, 다가오는 일정 카드 */
+  --brand: #356516;
+  /* chip.selected / badge.recruiting — 선택된 칩, 모집중 배지, 선택된 토글 배경 */
+  /* DESIGN §6은 #E8F1D8 부근이었으나 홈·프로필 캡처 두 곳에서 모두 #F1F7E8로 측정되어 맞춘다 */
+  --brand-soft: #f1f7e8;
+  /* 연두 테두리 — 상세 참여자 명단 펼침 카드 (시안 DTL-06). 값은 이전 시안 DTL-08 `활동 진행 중` 버튼에서 잰 근사치 */
+  --brand-border: #d6e7bb;
+  /* 파괴적 동작 버튼 — `일정 전체 취소`·팝업 `확인`·`탈퇴하기` 채움 / `참여 취소` 연한 배경·테두리 */
+  /* 채움은 최신 시안(HOST-01 팝업·MY-04)의 #D32F2E로 통일 (사용자 결정 2026-11-07. 이전 시안 HOST-01·DTL-07은 #C23F38) */
+  /* 연한 배경 위 글자는 대비(4.5:1)를 위해 더 진한 --danger-text (시안 DTL-05·06 `참여 취소` 측정) */
+  /* 입력 오류 색(--destructive)과는 따로 둔다 */
+  --danger: #d32f2e;
+  --danger-text: #b63831;
+  --danger-soft: #faedea;
+  --danger-border: #f0d1cb;
+  /* 안내 팝업의 `!` 아이콘 글자·원 배경 — 탈퇴 불가 팝업 (시안 MY-04 측정) */
+  --warning: #925e1e;
+  --warning-soft: #fdf5e6;
+  /* 상태 때문에 누를 수 없는 버튼 배경 — `모집 마감`·`일정 취소됨`·`일정 완료` (시안 DTL-08 측정) */
+  --inactive: #e6e9e2;
+  /* 프로필 사진이 없을 때의 기본 아바타 바탕 (시안 DTL-01 측정). 위에 흰 사람 아이콘 */
+  --avatar: #a7c66c;
+  /* kakao.yellow — 카카오 로그인 버튼, 로그인 필요 모달 주요 버튼 */
+  --kakao: #fee500;
+  /* 브랜드 녹색 배경 위 글자 — 서비스명 라벨 / 보조 문구·약관 안내 (Figma 247:21229 측정) */
+  --on-brand-accent: #b1d27b;
+  --on-brand-muted: #dfebc7;
+  /* 홈 다가오는 일정 카드 배경 그라데이션 (위 노랑 → 아래 연두). 레퍼런스 `IMG_6902`에서 읽은 값 (사용자 결정 2026-11-23) */
+  --upcoming-from: #f7f1a5;
+  --upcoming-to: #bbefa4;
+  /* TODO(D-4): 시안 코드의 --toast-bg 실제 값을 받으면 교체한다. 지금은 짙은 글자색으로 대신한다 */
+  --toast: #1c1f18;
+  /* placeholder.stripe — 이미지 placeholder 사선 (다른 한 색은 brand-soft) */
+  --stripe: #ddebc5;
+  /* 모집완료 썸네일의 회색 사선 — Figma 캡처(200:20789) 측정 근사치 */
+  --stripe-muted: #e6e8e2;
+  --stripe-muted-soft: #eef0ea;
+}
+
+/* 노치·홈 인디케이터 safe-area (DESIGN §12) */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 가로로 미는 목록(홈 슬라이드)에서 스크롤 막대를 숨긴다. 손가락·키보드로는 그대로 민다 */
+@utility scrollbar-hidden {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* 스크롤 막대를 스크롤하는 동안에만 보이게 한다. 막대 뒤 트랙(배경·선)은 항상 투명하다.
+   스크롤하는 동안 요소에 `data-scrolling="true"`를 단다(홈 화면). Tailwind 기본 `scrollbar-*` 클래스와 이름이 겹치지 않게 한다 */
+@utility scrollbar-on-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  &[data-scrolling="true"] {
+    scrollbar-color: var(--subtle-foreground) transparent;
+  }
+}
+
+/* 이미지 placeholder 사선 패턴 (DESIGN §9.1) */
+@utility bg-stripe-pattern {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--brand-soft) 0 6px,
+    var(--stripe) 6px 12px
+  );
+}
+
+@utility bg-stripe-pattern-muted {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--stripe-muted-soft) 0 6px,
+    var(--stripe-muted) 6px 12px
+  );
+}
+
+@layer base {
+  /* Base UI Drawer의 --drawer-snap-point-offset은 시트 요소에만 있고 안쪽 요소로 상속되지 않는다. 안쪽 목록이 쓸 수 있게 상속되는 이름으로 옮긴다 */
+  [data-slot="drawer-popup"] {
+    --drawer-hidden-height: var(--drawer-snap-point-offset, 0px);
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    /* 최대 폭 밖 양옆의 바탕도 흰색이다(사용자 요청 2026-11-23). 회백색 bg-background는 일부 안쪽 영역에서만 쓴다 */
+    @apply bg-card text-foreground;
+  }
+}
