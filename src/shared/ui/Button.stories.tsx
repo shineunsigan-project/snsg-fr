@@ -31,6 +31,17 @@ export const PrimaryLarge: Story = {
   },
 };
 
+/** 누를 수 없는 주요 버튼 (개설 1단계 활동 미선택 `다음`). 녹색을 흐리게 하지 않고 회색 (SHI-194) */
+export const PrimaryDisabled: Story = {
+  args: {
+    variant: "primary",
+    size: "lg",
+    children: "다음",
+    className: "w-full",
+    disabled: true,
+  },
+};
+
 /** 녹색 배경 위에서 쓴다 */
 export const OutlineInverse: Story = {
   args: {
