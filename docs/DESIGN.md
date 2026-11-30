@@ -411,7 +411,8 @@
 - ✅ 녹색은 **두 가지 톤**이 보인다. 진한 브랜드 녹색과 버튼용으로 조금 밝은 녹색이다.
 - 2026-10-04 Figma 홈(`200:20789`) 측정으로 `text.secondary`, `text.subtle`, `border.default`, 회색 사선 값을 채웠다. 같은 캡처 이미지 기반이라 모두 근사치다(D-4).
 - 코드의 토큰 이름은 `src/app/globals.css`를 따른다 (예: `brand.button` → `primary`, `text.secondary` → `muted-foreground`, `text.subtle` → `subtle-foreground`).
-- `미확인` 입력 오류 문구 색(`--destructive`, D-8), 일반 disabled 색, 다크 모드.
+- `미확인` 입력 오류 문구 색(`--destructive`, D-8), primary 외 변형(`secondary`·`danger` 등)의 disabled 색(지금은 투명도 50%), 다크 모드.
+- 비활성 주요 버튼(primary disabled): 시안이 없어 `inactive` 배경 + `text.subtle` 글자(회색)로 둔다. 녹색을 흐리게(연두) 하지 않는다(사용자 결정 2026-11-17, SHI-194).
 
 ---
 
@@ -454,7 +455,7 @@
 | Tag (`Tag`) | 카드 왼쪽 위 작은 표시. 글자 13px(`text-tag` 토큰, 시안 측정 근사치 D-4). brand(연두: `참여 확정`·`모집 중`) / muted(회색: `모집완료`·`일정 취소됨`·`D-N`) / solid(NEW와 같은 진녹색: `D-DAY`). 모양은 Status Badge와 같다 | ✅ LIST-04·05 |
 | Switch (`Switch`) | 켬(녹색) / 끔(회색), 크기 lg | ✅ 지금 쓰는 화면 없음. LIST-03 `시작 시각 설정`을 F-24로 뺐다(다시 넣을 때 쓴다, 2026-11-10) |
 | Modal (Confirm) | 제목, 설명, 보조 + 주요 버튼 | ✅ |
-| Button | `primary(녹색)` / `secondary(회색)` / `outline-inverse(녹색 배경 위 흰 외곽선)` / `danger(진한 빨강 채움: 일정 전체 취소·취소 확인 팝업 확인)` / `danger-soft(연한 빨강 배경·빨강 테두리·빨강 글자: 참여 취소)` / `inactive(회색, 누를 수 없음: ⊘ 모집 마감·일정 취소됨·일정 완료)` / `text`(배경 없는 회색 글자: 홈 화면 추가 안내 `나중에 할게요`, 글자 크기·높이는 쓰는 곳에서). inactive는 disabled로 쓰되 흐리게 하지 않는다(`in-progress` 변형은 `활동 진행 중`과 함께 삭제, 2026-11-11). 카카오·네이버는 Social Login Button(이미지)으로 분리 | ✅ DTL-05·07·08, HOST-01 |
+| Button | `primary(녹색)` / `secondary(회색)` / `outline-inverse(녹색 배경 위 흰 외곽선)` / `danger(진한 빨강 채움: 일정 전체 취소·취소 확인 팝업 확인)` / `danger-soft(연한 빨강 배경·빨강 테두리·빨강 글자: 참여 취소)` / `inactive(회색, 누를 수 없음: ⊘ 모집 마감·일정 취소됨·일정 완료)` / `text`(배경 없는 회색 글자: 홈 화면 추가 안내 `나중에 할게요`, 글자 크기·높이는 쓰는 곳에서). primary가 disabled면 inactive와 같은 회색이 된다(SHI-194). inactive는 disabled로 쓰되 흐리게 하지 않는다(`in-progress` 변형은 `활동 진행 중`과 함께 삭제, 2026-11-11). 카카오·네이버는 Social Login Button(이미지)으로 분리 | ✅ DTL-05·07·08, HOST-01 |
 | Social Login Button (`SocialLoginButton`) | **카카오·네이버 공식 버튼 이미지만 사용** (카카오 small: "로그인" / 카카오 large: "카카오 로그인" / 네이버 large: "네이버 로그인"). 코드로 그리지 않는다 (팀 결정, 2026-10-04) | ✅ |
 | Checkbox Row | 노란 원 체크 + 라벨 + 우측 `보기` 링크 | ✅ |
 | Image Placeholder | 연두 사선 패턴 / 회색 사선 패턴(모집완료) | ✅ |

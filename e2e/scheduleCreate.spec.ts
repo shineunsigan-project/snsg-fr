@@ -264,6 +264,23 @@ test("일정을 열지 않고 홈에 오면 개설 완료 팝업이 뜨지 않�
   ).toBeHidden();
 });
 
+test("활동을 고르지 않으면 [다음]은 회색으로 막혀 있고, 고르면 녹색이 된다 (SHI-194)", async ({
+  page,
+}) => {
+  await mockApis(page);
+  await page.goto("/create?step=1");
+  const next = page.getByRole("button", { name: "다음" });
+
+  await expect(next).toBeDisabled();
+  // 회색(inactive #E6E9E2). 녹색을 흐리게 한 연두색이 아니다
+  await expect(next).toHaveCSS("background-color", "rgb(230, 233, 226)");
+  await expect(next).toHaveCSS("opacity", "1");
+
+  await page.getByText("보드게임", { exact: true }).click();
+  await expect(next).toBeEnabled();
+  await expect(next).not.toHaveCSS("background-color", "rgb(230, 233, 226)");
+});
+
 test("초기화 확인 팝업에서 [초기화]를 누르면 입력값을 비우고 1단계로 간다", async ({
   page,
 }) => {

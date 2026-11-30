@@ -11,7 +11,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground",
+        /** 누를 수 없을 때는 녹색을 흐리게 하지 않고 회색(inactive와 같은 색)으로 보인다 (SHI-194, 사용자 결정 2026-11-17) */
+        primary:
+          "bg-primary text-primary-foreground disabled:bg-inactive disabled:text-subtle-foreground disabled:opacity-100",
         secondary: "bg-secondary text-secondary-foreground",
         /** 녹색 배경 위 흰 외곽선 (로그인 화면 `로그인 없이 둘러보기`) */
         "outline-inverse": "border border-white/30 text-white",
