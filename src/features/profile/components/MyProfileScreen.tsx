@@ -43,7 +43,7 @@ const subscribeNothing = () => () => {};
  * - 비로그인이거나 조회가 401이면 로그인 화면으로 보내고, 로그인 후 이 화면으로 돌아오게 한다 (USER_FLOW §4.3)
  *   access token 만료(UNAUTHENTICATED)는 공통 클라이언트가 재발급을 시도하고, 실패하면 거기서 로그인 화면으로 보낸다
  *   조회가 404 USER_NOT_FOUND(사용자가 없거나 탈퇴)면 로그인 상태를 비우고 401과 같이 보낸다 (api-guide 내 프로필 조회)
- * - 로그아웃(MY-03): 확인 팝업 → 응답과 상관없이 홈(LIST-02 모집 중)으로. 돌아올 화면은 남기지 않는다 (USER_FLOW §4.4)
+ * - 로그아웃(MY-03): 확인 팝업 → 성공하면 홈(LIST-02 모집 중)으로. 돌아올 화면은 남기지 않는다. 실패하면 토스트를 띄우고 팝업과 로그인 상태를 유지한다 (USER_FLOW §4.4)
  * - 회원 탈퇴(MY-04): 탈퇴 가능 여부 → 불가 팝업 또는 재확인 팝업 → 탈퇴 → 완료 팝업 → 로그인 화면 (SHI-165 결정 1~3)
  */
 export function MyProfileScreen() {
@@ -62,7 +62,11 @@ export function MyProfileScreen() {
   const [isLogoutOpen, setIsLogoutOpen] = useState(false);
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
   const [isWithdrawBlocked, setIsWithdrawBlocked] = useState(false);
-  const { mutate: logout, isPending: isLoggingOut, isIdle } = useLogout();
+  const {
+    mutate: logout,
+    isPending: isLoggingOut,
+    isSuccess: isLoggedOut,
+  } = useLogout();
   const withdrawalEligibility = useWithdrawalEligibility();
   const withdraw = useWithdraw();
   const isUserNotFound = getApiErrorCode(error) === USER_NOT_FOUND_CODE;
@@ -72,7 +76,8 @@ export function MyProfileScreen() {
     (isAxiosError(error) && error.response?.status === 401);
   // 로그아웃·탈퇴로 세션이 비로그인이 되어도 아래의 로그인 화면 이동을 하지 않는다.
   // 로그아웃(이 화면의 useLogout)은 홈으로, 탈퇴는 완료 팝업을 먼저 보여주고 로그인 화면으로 간다
-  const isLeaving = !isIdle || withdraw.isPending || withdraw.isSuccess;
+  const isLeaving =
+    isLoggingOut || isLoggedOut || withdraw.isPending || withdraw.isSuccess;
 
   // 사용자가 없거나 탈퇴했으면(404) 로그인 상태를 비운다. 비로그인이 되어도 아래 이동은 isUnauthorized가 그대로라 한 번만 한다
   useEffect(() => {
@@ -92,8 +97,15 @@ export function MyProfileScreen() {
     if (item === "create") router.push("/create?step=1");
   };
 
+  // 실패하면 로그인 상태를 그대로 두고 팝업을 열어 둬서 [로그아웃]을 다시 누르게 한다
   const handleLogout = () =>
-    logout(undefined, { onSettled: () => router.replace("/") });
+    logout(undefined, {
+      onSuccess: () => router.replace("/"),
+      onError: () =>
+        showToast("로그아웃 요청이 실패했어요. 다시 시도해주세요.", {
+          variant: "error",
+        }),
+    });
 
   // 로그인 만료는 공통 클라이언트가 로그인 화면으로 보낸다. 📝 임시 문구 TODO(F-19)
   const showWithdrawError = (withdrawError: unknown) => {
