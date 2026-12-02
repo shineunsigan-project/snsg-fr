@@ -40,6 +40,8 @@ type MockOptions = {
   profileFailures?: number;
   /** 프로필 조회가 404 USER_NOT_FOUND(사용자가 없거나 탈퇴)다 */
   userNotFound?: boolean;
+  /** 로그아웃 요청을 처음 n번 네트워크 오류로 실패시킨다(서버에 닿지 않음) */
+  logoutFailures?: number;
 };
 
 async function mockApis(
@@ -51,9 +53,11 @@ async function mockApis(
     withdraw = "ok",
     profileFailures = 0,
     userNotFound = false,
+    logoutFailures = 0,
   }: MockOptions,
 ) {
   let failuresLeft = profileFailures;
+  let logoutFailuresLeft = logoutFailures;
   const profileRequests: string[] = [];
   const logoutRequests: string[] = [];
   /** DELETE 요청 경로를 보낸 순서대로 */
@@ -66,6 +70,10 @@ async function mockApis(
     if (route.request().method() === "DELETE") {
       deleteRequests.push("/api/v1/auth/tokens");
       logoutRequests.push(route.request().headers()["authorization"] ?? "");
+      if (logoutFailuresLeft > 0) {
+        logoutFailuresLeft -= 1;
+        return route.abort("failed");
+      }
       // 돌려줄 값이 없으면 data가 빠진다 (api-guide 로그아웃)
       return route.fulfill({
         status: 200,
@@ -207,6 +215,36 @@ test("로그아웃 팝업에서 [닫기]는 그대로, [로그아웃]은 홈으�
     page.getByRole("banner").getByRole("button", { name: "로그인" }),
   ).toBeVisible();
   expect(logoutRequests).toEqual(["Bearer e2e-access-token"]);
+});
+
+test("로그아웃 요청이 서버에 닿지 않으면 토스트로 알리고 로그인 상태를 유지하며, 다시 누르면 홈으로 간다", async ({
+  page,
+}) => {
+  const { logoutRequests } = await mockApis(page, {
+    loggedIn: true,
+    logoutFailures: 1,
+  });
+  await page.goto("/my");
+  await expect(page.getByText("딸기스무디")).toBeVisible();
+
+  await page.getByRole("button", { name: "로그아웃" }).click();
+  const dialog = page.getByRole("dialog", { name: "로그아웃할까요?" });
+  await dialog.getByRole("button", { name: "로그아웃" }).click();
+
+  // 서버가 세션을 끝냈는지 알 수 없으므로 화면도 로그인 상태로 둔다. 팝업이 열려 있어 바로 다시 누를 수 있다
+  await expect(
+    page.getByText("로그아웃 요청이 실패했어요. 다시 시도해주세요."),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/my$/);
+  await expect(dialog).toBeVisible();
+  await expect(page.getByText("딸기스무디")).toBeVisible();
+
+  await dialog.getByRole("button", { name: "로그아웃" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(
+    page.getByRole("banner").getByRole("button", { name: "로그인" }),
+  ).toBeVisible();
+  expect(logoutRequests).toHaveLength(2);
 });
 
 const withdrawConfirm = (page: Page) =>
